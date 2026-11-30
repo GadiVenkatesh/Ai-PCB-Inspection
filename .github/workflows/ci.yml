@@ -14,6 +14,8 @@ jobs:
   test:
     name: Backend tests (CPU)
     runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: backend
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
