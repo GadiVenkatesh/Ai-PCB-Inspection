@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.DS_Store
+backend/uploads/*
+backend/outputs/*
+backend/weights/*.pt
+!backend/uploads/.gitkeep
+!backend/outputs/.gitkeep
