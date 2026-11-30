@@ -48,6 +48,13 @@ def read_pairs(dataset: Path, split_file: str) -> list[tuple[Path, Path]]:
         image_rel, label_rel = fields
         image = dataset / "PCBData" / image_rel
         label = dataset / "PCBData" / label_rel
+
+        # DeepPCB split lists use the base image name (e.g. 20085000.jpg),
+        # while the actual defective test image is stored as
+        # 20085000_test.jpg. Resolve that canonical filename when needed.
+        if not image.is_file():
+            image = image.with_name(f"{image.stem}_test{image.suffix or '.jpg'}")
+
         if image.is_file() and label.is_file():
             pairs.append((image, label))
     if not pairs:
