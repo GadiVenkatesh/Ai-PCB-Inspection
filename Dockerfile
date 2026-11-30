@@ -10,9 +10,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2
     && rm -rf /var/lib/apt/lists/*
 
 COPY backend/requirements.txt ./requirements.txt
-RUN pip install --no-cache-dir -r requirements.txt
+COPY backend/requirements-ai.txt ./requirements-ai.txt
+RUN pip install --no-cache-dir -r requirements.txt \
+    && pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch torchvision \
+    && pip install --no-cache-dir -r requirements-ai.txt
 
 COPY backend/app ./app
+COPY backend/weights ./weights
 RUN mkdir -p ./uploads ./outputs ./weights
 
 EXPOSE 7860
