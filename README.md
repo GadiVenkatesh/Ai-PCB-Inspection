@@ -40,8 +40,8 @@ uvicorn app.main:app --reload
 ```
 Open http://127.0.0.1:8000. API docs: http://127.0.0.1:8000/docs
 
-## Enable model inference
-1. Train or obtain a PCB defect detection model with labels appropriate to your inspection use case.
+## Train the PCB AI model
+Follow the end-to-end guide in [docs/AI_MODEL_TRAINING.md](docs/AI_MODEL_TRAINING.md). It uses the research-only DeepPCB benchmark, converts its annotations to YOLO format, fine-tunes a nano detector, and evaluates on the held-out test split. Training has not been run and no trained weights are committed by this change.\n\n## Enable model inference\n1. Train or obtain a PCB defect detection model with labels appropriate to your inspection use case.
 2. Put the weights at `backend/weights/best.pt` (or set `PCB_MODEL_PATH`).
 3. Install the optional inference dependencies from requirements.
 4. Restart the API. The health endpoint reports whether a model is loaded.
