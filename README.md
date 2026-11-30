@@ -15,7 +15,7 @@ AI-assisted visual inspection starter for printed circuit boards.
 ## MVP status
 This repository contains a runnable upload-and-inspection web app, a FastAPI backend, image validation/preprocessing, optional YOLO inference, annotated image output, and a JSON inspection response.
 
-**Important:** No trained PCB weights or verified dataset are included. Until you add a trained model at `backend/weights/best.pt`, the app reports that AI inference is not configured. It never invents defect detections or labels a board as passed without a model.
+**Current model status:** A 1-epoch smoke-test checkpoint is available separately in the model integration bundle. Place it at `backend/weights/best.pt` to verify model loading and API wiring. It was trained on only 24 images and validated on 8 images (mAP50 ≈ 0.00268), so it is not an accurate or production-ready defect detector. The binary remains excluded from Git.
 
 ## Free-first stack
 - Python 3.11+
@@ -41,7 +41,7 @@ uvicorn app.main:app --reload
 Open http://127.0.0.1:8000. API docs: http://127.0.0.1:8000/docs
 
 ## Train the PCB AI model
-Follow the end-to-end guide in [docs/AI_MODEL_TRAINING.md](docs/AI_MODEL_TRAINING.md). It uses the research-only DeepPCB benchmark, converts its annotations to YOLO format, fine-tunes a nano detector, and evaluates on the held-out test split. Training has not been run and no trained weights are committed by this change.\n\n## Enable model inference\n1. Train or obtain a PCB defect detection model with labels appropriate to your inspection use case.
+Follow the end-to-end guide in [docs/AI_MODEL_TRAINING.md](docs/AI_MODEL_TRAINING.md). It uses the research-only DeepPCB benchmark, converts its annotations to YOLO format, fine-tunes a nano detector, and evaluates on the held-out test split. Training pipeline smoke-tested successfully for one epoch; this does not establish useful accuracy. The checkpoint is distributed separately from source control.\n\n## Enable model inference\n1. Train or obtain a PCB defect detection model with labels appropriate to your inspection use case.
 2. Put the weights at `backend/weights/best.pt` (or set `PCB_MODEL_PATH`).
 3. Install the optional inference dependencies from requirements.
 4. Restart the API. The health endpoint reports whether a model is loaded.
