@@ -86,10 +86,20 @@ def main() -> None:
     parser.add_argument("--model", default="yolo26n.pt")
     parser.add_argument("--val-fraction", type=float, default=0.15)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--max-train-pairs", type=int, default=None,
+                        help="Optional limit for quick smoke tests; not for evaluation.")
+    parser.add_argument("--max-val-pairs", type=int, default=None,
+                        help="Optional limit for quick smoke tests; not for evaluation.")
+    parser.add_argument("--max-test-pairs", type=int, default=None,
+                        help="Optional limit for quick smoke tests; not for evaluation.")
     args = parser.parse_args()
 
     if not 0 < args.val_fraction < 1:
         raise ValueError("--val-fraction must be between 0 and 1")
+    for name in ("max_train_pairs", "max_val_pairs", "max_test_pairs"):
+        value = getattr(args, name)
+        if value is not None and value < 1:
+            raise ValueError(f"--{name.replace('_', '-')} must be at least 1")
     if not args.dataset_dir.exists():
         args.dataset_dir.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(
@@ -101,6 +111,10 @@ def main() -> None:
     random.Random(args.seed).shuffle(pairs)
     val_count = max(1, int(len(pairs) * args.val_fraction))
     val_pairs, train_pairs = pairs[:val_count], pairs[val_count:]
+    if args.max_train_pairs is not None:
+        train_pairs = train_pairs[:args.max_train_pairs]
+    if args.max_val_pairs is not None:
+        val_pairs = val_pairs[:args.max_val_pairs]
 
     if args.output_dir.exists():
         shutil.rmtree(args.output_dir)
@@ -137,6 +151,8 @@ def main() -> None:
         raise FileNotFoundError(f"Training finished but weights are missing: {best}")
 
     test_pairs = read_pairs(args.dataset_dir, "test.txt")
+    if args.max_test_pairs is not None:
+        test_pairs = test_pairs[:args.max_test_pairs]
     test_root = args.output_dir / "test"
     materialize(test_pairs, test_root, "test")
     test_yaml = args.output_dir / "test.yaml"
