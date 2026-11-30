@@ -20,7 +20,7 @@ img{max-width:100%;border-radius:12px;margin-top:16px}pre{white-space:pre-wrap;o
 <section class="panel"><h2>Start an inspection</h2><p class="muted">Supported formats: JPG, PNG, WebP · Maximum 10 MB · Minimum 64 × 64 px</p>
 <div class="upload"><div>Choose a clear, well-lit top-down PCB image</div><input id="file" type="file" accept="image/jpeg,image/png,image/webp"><br><button id="run">Inspect PCB</button></div>
 <div id="result" aria-live="polite"></div></section>
-<section class="panel"><h2>How it works</h2><div class="grid"><div class="metric"><strong>01</strong>Image validation and preprocessing</div><div class="metric"><strong>02</strong>YOLO object detection (when weights are installed)</div><div class="metric"><strong>03</strong>Defect locations and confidence scores</div><div class="metric"><strong>04</strong>Annotated image for human review</div></div><p class="muted">This starter does not claim a board is electrically good. No trained model is bundled yet.</p></section>
+<section class="panel"><h2>How it works</h2><div class="grid"><div class="metric"><strong>01</strong>Image validation and preprocessing</div><div class="metric"><strong>02</strong>YOLO object detection (when weights are installed)</div><div class="metric"><strong>03</strong>Defect locations and confidence scores</div><div class="metric"><strong>04</strong>Annotated image for human review</div></div><p class="muted">Visual predictions are advisory and require a validated model. No image-only result can prove electrical continuity or board safety.</p></section>
 </main>
 <script>
 const health=document.querySelector('#health'),result=document.querySelector('#result'),button=document.querySelector('#run');
