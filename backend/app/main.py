@@ -12,7 +12,7 @@ from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
 ROOT = Path(__file__).resolve().parents[1]
-STATIC = ROOT / "static"
+STATIC = ROOT / "app" / "static"
 UPLOADS = ROOT / "uploads"
 OUTPUTS = ROOT / "outputs"
 WEIGHTS = Path(os.getenv("PCB_MODEL_PATH", str(ROOT / "weights" / "best.pt")))
