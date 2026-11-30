@@ -18,6 +18,9 @@ def test_health_endpoint():
     assert response.status_code == 200
     assert response.json()["status"] == "ok"
     assert "model_ready" in response.json()
+    assert response.json()["model_quality"] in {"smoke_test", "validated"}
+    if response.json()["model_quality"] == "smoke_test":
+        assert "Smoke-test checkpoint" in response.json()["model_warning"]
 
 
 def test_rejects_unsupported_content_type():
