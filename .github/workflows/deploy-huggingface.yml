@@ -1,0 +1,63 @@
+name: Deploy PCB Inspection to Hugging Face
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy Docker Space
+    if: ${{ vars.HF_SPACE_ID != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install deployment client
+        run: python -m pip install --upgrade huggingface_hub
+
+      - name: Upload application to Hugging Face Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE_ID: ${{ vars.HF_SPACE_ID }}
+        run: |
+          if [ -z "$HF_TOKEN" ]; then
+            echo "::error::Missing HF_TOKEN repository secret. Add it in Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+          python - <<'PY'
+          import os
+          from huggingface_hub import HfApi
+
+          token = os.environ["HF_TOKEN"]
+          repo_id = os.environ["HF_SPACE_ID"]
+
+          api = HfApi(token=token)
+          api.upload_folder(
+              repo_id=repo_id,
+              repo_type="space",
+              folder_path=".",
+              ignore_patterns=[
+                  ".git/**",
+                  ".github/**",
+                  "**/__pycache__/**",
+                  "**/.pytest_cache/**",
+                  ".venv/**",
+                  "backend/weights/**",
+                  "backend/uploads/**",
+                  "backend/outputs/**",
+              ],
+              commit_message="Deploy AI PCB Inspection from GitHub Actions",
+          )
+          print(f"Deployment files uploaded to {repo_id}")
+          PY
