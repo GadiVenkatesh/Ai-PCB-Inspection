@@ -18,6 +18,7 @@ OUTPUTS = ROOT / "outputs"
 WEIGHTS = Path(os.getenv("PCB_MODEL_PATH", str(ROOT / "weights" / "best.pt")))
 MAX_BYTES = int(os.getenv("PCB_MAX_UPLOAD_BYTES", str(10 * 1024 * 1024)))
 CONFIDENCE = float(os.getenv("PCB_CONFIDENCE_THRESHOLD", "0.35"))
+MODEL_QUALITY = os.getenv("PCB_MODEL_QUALITY", "smoke_test").strip().lower()
 ALLOWED = {"image/jpeg", "image/png", "image/webp"}
 
 for folder in (UPLOADS, OUTPUTS, STATIC):
@@ -61,6 +62,11 @@ def health() -> dict[str, Any]:
         "model_ready": _model is not None,
         "model_path": str(WEIGHTS),
         "model_message": "Model loaded" if _model else (_model_error or "Model unavailable"),
+        "model_quality": MODEL_QUALITY,
+        "model_warning": (
+            "Smoke-test checkpoint only; do not use detections to accept or reject PCBs."
+            if MODEL_QUALITY == "smoke_test" else None
+        ),
     }
 
 
@@ -123,7 +129,8 @@ async def inspect_pcb(file: UploadFile = File(...)) -> dict[str, Any]:
         return {
             "inspection_id": inspection_id,
             "status": "REVIEW_REQUIRED" if detections else "NO_DEFECTS_DETECTED",
-            "message": "AI screening complete. Validate model performance before making production decisions.",
+            "message": ("Smoke-test model output only; do not use it to accept or reject boards." if MODEL_QUALITY == "smoke_test" else "AI screening output is advisory. Validate model performance before making decisions."),
+            "model_quality": MODEL_QUALITY,
             "image": {"width": width, "height": height},
             "detections": detections,
             "annotated_image_url": f"/api/inspections/{inspection_id}/image",
