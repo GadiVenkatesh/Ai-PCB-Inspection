@@ -1,0 +1,4 @@
+# Optional AI inference dependencies. Install only when enabling trained YOLO weights.
+# Review Ultralytics licensing before commercial use.
+ultralytics>=8.3
+torch>=2.2
