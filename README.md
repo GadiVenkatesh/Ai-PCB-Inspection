@@ -1,3 +1,13 @@
+---
+title: AI PCB Inspection
+emoji: 🔬
+colorFrom: blue
+colorTo: green
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # AI PCB Inspection
 
 AI-assisted visual inspection starter for printed circuit boards.
