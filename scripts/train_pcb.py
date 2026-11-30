@@ -146,9 +146,22 @@ def main() -> None:
         workers=2,
         seed=args.seed,
     )
-    best = Path("runs/pcb-defect-yolo/weights/best.pt")
-    if not best.is_file():
-        raise FileNotFoundError(f"Training finished but weights are missing: {best}")
+    # Ultralytics may prepend its configured runs_dir (often "runs/detect")
+    # to project when the global settings are set to a task-specific path.
+    candidates = [
+        Path("runs/pcb-defect-yolo/weights/best.pt"),
+        Path("runs/detect/runs/pcb-defect-yolo/weights/best.pt"),
+    ]
+    best = next((candidate for candidate in candidates if candidate.is_file()), None)
+    if best is None:
+        discovered = list(Path("runs").rglob("best.pt")) if Path("runs").exists() else []
+        if len(discovered) == 1:
+            best = discovered[0]
+        else:
+            raise FileNotFoundError(
+                "Training finished but could not uniquely locate best.pt. "
+                f"Discovered: {discovered}"
+            )
 
     test_pairs = read_pairs(args.dataset_dir, "test.txt")
     if args.max_test_pairs is not None:
@@ -167,7 +180,7 @@ def main() -> None:
     metrics = trained.val(data=str(test_yaml), split="test", imgsz=args.imgsz)
     print("TEST METRICS:", metrics.results_dict)
     print(f"BEST MODEL: {best.resolve()}")
-    print("Copy best.pt to backend/weights/best.pt for FastAPI inference.")
+    print(f"Copy {best} to backend/weights/best.pt for FastAPI inference.")
 
 
 if __name__ == "__main__":
