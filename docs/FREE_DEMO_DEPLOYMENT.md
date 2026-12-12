@@ -4,7 +4,7 @@ This repository now includes a standalone Hugging Face Gradio Space in `hf-space
 
 ## 1. Train the model in Google Colab
 
-Open a new Colab notebook and select a GPU runtime if available. Run:
+Open the ready-to-run [Colab training notebook](https://colab.research.google.com/github/GadiVenkatesh/Ai-PCB-Inspection/blob/feature/free-huggingface-demo/notebooks/AI_PCB_Inspection_Train.ipynb) and select a GPU runtime if available. It clones the project, installs dependencies, trains the detector, and downloads `best.pt`. Alternatively, follow the manual commands below:
 
 ```python
 !git clone https://github.com/GadiVenkatesh/Ai-PCB-Inspection.git
