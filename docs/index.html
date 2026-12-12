@@ -73,7 +73,7 @@ document.getElementById('connectSpace').addEventListener('click',()=>{
  const field=document.getElementById('spaceUrl'),status=document.getElementById('spaceMessage'),frame=document.getElementById('spaceFrame');
  try{
   const parsed=new URL(field.value.trim());
-  if(parsed.protocol!=='https:'||!parsed.hostname.endsWith('.hf.space')||parsed.pathname!=='/'||parsed.search||parsed.hash)throw new Error('Enter the root HTTPS URL of your Hugging Face Space (for example https://username-pcb-inspection-ai.hf.space).');
+  if(parsed.protocol!=='https:'||!(parsed.hostname.endsWith('.hf.space')||parsed.hostname.endsWith('.gradio.live'))||parsed.pathname!=='/'||parsed.search||parsed.hash)throw new Error('Enter the root HTTPS URL of your Hugging Face Space (.hf.space) or temporary Colab Gradio link (.gradio.live).');
   frame.src=parsed.origin;frame.hidden=false;status.textContent='Connected to '+parsed.hostname+'. Wait for the Space to load; first startup may take a little time.';
  }catch(error){status.textContent=error.message||'Enter a valid Hugging Face Space URL.';frame.hidden=true;frame.removeAttribute('src');}
 });
