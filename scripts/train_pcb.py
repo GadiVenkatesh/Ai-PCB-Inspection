@@ -83,6 +83,9 @@ def main() -> None:
     parser.add_argument("--epochs", type=int, default=80)
     parser.add_argument("--imgsz", type=int, default=640)
     parser.add_argument("--batch", type=int, default=8)
+    parser.add_argument("--device", default="auto", help="Ultralytics device: auto, cpu, 0, 0,1, etc.")
+    parser.add_argument("--workers", type=int, default=2)
+    parser.add_argument("--patience", type=int, default=20)
     parser.add_argument("--model", default="yolo26n.pt")
     parser.add_argument("--val-fraction", type=float, default=0.15)
     parser.add_argument("--seed", type=int, default=42)
@@ -139,11 +142,12 @@ def main() -> None:
         epochs=args.epochs,
         imgsz=args.imgsz,
         batch=args.batch,
-        patience=20,
+        patience=args.patience,
+        device=None if args.device == "auto" else args.device,
         project="runs",
         name="pcb-defect-yolo",
         exist_ok=True,
-        workers=2,
+        workers=args.workers,
         seed=args.seed,
     )
     # Ultralytics may prepend its configured runs_dir (often "runs/detect")
