@@ -173,9 +173,14 @@ def main() -> None:
     test_root = args.output_dir / "test"
     materialize(test_pairs, test_root, "test")
     test_yaml = args.output_dir / "test.yaml"
+    # Ultralytics validates that every detection dataset YAML has train and val
+    # keys, even when evaluating split="test". Keep path at the dataset root so
+    # train, val, and test all resolve to existing directories.
     test_yaml.write_text(
-        f"path: {test_root.resolve().as_posix()}\n"
-        "test: images/test\n"
+        f"path: {args.output_dir.resolve().as_posix()}\n"
+        "train: images/train\n"
+        "val: images/val\n"
+        "test: test/images/test\n"
         "names:\n"
         + "".join(f"  {i}: {name}\n" for i, name in enumerate(CLASSES)),
         encoding="utf-8",
