@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any
 
 import gradio as gr
+import spaces
 import numpy as np
 from PIL import Image
 
@@ -42,6 +43,7 @@ def health() -> dict[str, Any]:
     }
 
 
+@spaces.GPU(duration=30)
 def inspect_pcb(image: Image.Image | None):
     if image is None:
         raise gr.Error("Upload a PCB image first.")
@@ -54,6 +56,8 @@ def inspect_pcb(image: Image.Image | None):
     if model is None:
         raise gr.Error(_model_error or "AI model is not configured.")
 
+    # ZeroGPU allocates a GPU for this decorated function only.
+    model.to("cuda")
     rgb = np.asarray(image.convert("RGB"))
     results = model.predict(source=rgb, conf=CONFIDENCE, verbose=False)
     result = results[0]
