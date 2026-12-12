@@ -61,3 +61,10 @@ This is visual defect screening, not electrical continuity testing. An image can
 
 ## License
 No project license has been selected yet. Add one before accepting external contributions or distributing the project.
+
+
+## Free interactive demo deployment
+
+A separate Gradio app for Hugging Face Spaces is provided in [hf-space/](hf-space/). Follow [docs/FREE_DEMO_DEPLOYMENT.md](docs/FREE_DEMO_DEPLOYMENT.md) to train the model in Google Colab, create a free-eligible Hugging Face Space, upload `best.pt`, and connect the Space to the GitHub Pages frontend.
+
+The Space runs model inference separately; GitHub Pages itself cannot run Python or YOLO. ZeroGPU access is account-dependent and subject to quotas. This is a demonstration, not a production inspection system.
