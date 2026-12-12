@@ -35,6 +35,16 @@ main{max-width:1120px;margin:auto;padding:42px 22px 70px}.top{display:flex;align
 <div class="notice"><strong>AI model not connected.</strong> No defects, pass/fail decision or electrical faults are inferred. Connect and validate a PCB-trained model before using this for inspection decisions.</div>
 </article>
 </section>
+<section class="card" style="margin-top:18px">
+<h2>03 / Live AI inspection</h2>
+<p class="muted">Connect the free Hugging Face Space running the YOLO model. Create and deploy the Space first, then paste its public Space URL below.</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+<input id="spaceUrl" type="url" placeholder="https://YOUR-USERNAME-pcb-inspection-ai.hf.space" aria-label="Hugging Face Space URL" style="display:block;flex:1;min-width:240px;background:#0b1726;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--text)">
+<button class="btn" id="connectSpace" type="button" style="margin-top:0">Connect AI demo</button>
+</div>
+<div class="result" id="spaceMessage" aria-live="polite">AI inference is not connected yet. Your static preview remains available above.</div>
+<iframe id="spaceFrame" title="Live AI PCB inspection demo" hidden style="width:100%;height:850px;border:1px solid var(--line);border-radius:12px;margin-top:16px;background:#0b1220" loading="lazy" allow="accelerometer; camera; clipboard-read; clipboard-write"></iframe>
+</section>
 <footer class="footer"><span>AI PCB Inspection · Open-source prototype</span><span><a href="https://github.com/GadiVenkatesh/Ai-PCB-Inspection">View source on GitHub</a> · <a href="https://github.com/GadiVenkatesh/Ai-PCB-Inspection/issues">Report an issue</a></span></footer>
 </main>
 <script>
@@ -59,6 +69,14 @@ function inspect(file){
  img.onerror=()=>{URL.revokeObjectURL(url);message.textContent='Could not read this image.'};
  img.src=url;
 }
+document.getElementById('connectSpace').addEventListener('click',()=>{
+ const field=document.getElementById('spaceUrl'),status=document.getElementById('spaceMessage'),frame=document.getElementById('spaceFrame');
+ try{
+  const parsed=new URL(field.value.trim());
+  if(parsed.protocol!=='https:'||!parsed.hostname.endsWith('.hf.space')||parsed.pathname!=='/'||parsed.search||parsed.hash)throw new Error('Enter the root HTTPS URL of your Hugging Face Space (for example https://username-pcb-inspection-ai.hf.space).');
+  frame.src=parsed.origin;frame.hidden=false;status.textContent='Connected to '+parsed.hostname+'. Wait for the Space to load; first startup may take a little time.';
+ }catch(error){status.textContent=error.message||'Enter a valid Hugging Face Space URL.';frame.hidden=true;frame.removeAttribute('src');}
+});
 fileInput.addEventListener('change',()=>inspect(fileInput.files[0]));
 ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('drag')}));
 ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('drag')}));
