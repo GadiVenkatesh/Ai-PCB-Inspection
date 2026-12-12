@@ -37,9 +37,9 @@ main{max-width:1120px;margin:auto;padding:42px 22px 70px}.top{display:flex;align
 </section>
 <section class="card" style="margin-top:18px">
 <h2>03 / Live AI inspection</h2>
-<p class="muted">Connect the free Hugging Face Space running the YOLO model. Create and deploy the Space first, then paste its public Space URL below.</p>
+<p class="muted">Connect your public YOLO demo. Paste a Hugging Face Space URL (permanent deployment) or a temporary Gradio Live URL (works only while its Colab session is running).</p>
 <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
-<input id="spaceUrl" type="url" placeholder="https://YOUR-USERNAME-pcb-inspection-ai.hf.space" aria-label="Hugging Face Space URL" style="display:block;flex:1;min-width:240px;background:#0b1726;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--text)">
+<input id="spaceUrl" type="url" placeholder="https://your-space.hf.space or https://xxxx.gradio.live" aria-label="Hugging Face Space URL" style="display:block;flex:1;min-width:240px;background:#0b1726;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--text)">
 <button class="btn" id="connectSpace" type="button" style="margin-top:0">Connect AI demo</button>
 </div>
 <div class="result" id="spaceMessage" aria-live="polite">AI inference is not connected yet. Your static preview remains available above.</div>
@@ -73,7 +73,9 @@ document.getElementById('connectSpace').addEventListener('click',()=>{
  const field=document.getElementById('spaceUrl'),status=document.getElementById('spaceMessage'),frame=document.getElementById('spaceFrame');
  try{
   const parsed=new URL(field.value.trim());
-  if(parsed.protocol!=='https:'||!parsed.hostname.endsWith('.hf.space')||parsed.pathname!=='/'||parsed.search||parsed.hash)throw new Error('Enter the root HTTPS URL of your Hugging Face Space (for example https://username-pcb-inspection-ai.hf.space).');
+  const host=parsed.hostname.toLowerCase();
+  const supportedHost=host.endsWith('.hf.space')||host.endsWith('.gradio.live');
+  if(parsed.protocol!=='https:'||!supportedHost||parsed.pathname!=='/'||parsed.search||parsed.hash)throw new Error('Enter a public HTTPS Hugging Face Space URL (*.hf.space) or Gradio Live URL (*.gradio.live), without a path or query string.');
   frame.src=parsed.origin;frame.hidden=false;status.textContent='Connected to '+parsed.hostname+'. Wait for the Space to load; first startup may take a little time.';
  }catch(error){status.textContent=error.message||'Enter a valid Hugging Face Space URL.';frame.hidden=true;frame.removeAttribute('src');}
 });
