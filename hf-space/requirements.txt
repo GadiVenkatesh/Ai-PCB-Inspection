@@ -3,3 +3,4 @@ ultralytics==8.4.222
 opencv-python-headless>=4.9
 Pillow>=10.0
 numpy>=1.26
+spaces>=0.30.0
